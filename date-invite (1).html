@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For You 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #fdf6ee;
+      --blush:   #f2d5d0;
+      --rose:    #c7706a;
+      --deep:    #8b3a3a;
+      --wax:     #9c2c2c;
+      --ink:     #3a2020;
+      --gold:    #c9a96e;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* ── starfield / texture background ─────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, #f9ede6 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, #f5e0da 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* scattered rose petals bg */
+    .bg-petals {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-petals span {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0.18;
+      animation: drift linear infinite;
+    }
+
+    @keyframes drift {
+      0%   { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.18; }
+      90%  { opacity: 0.12; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── scene ───────────────────────────────────────── */
+    .scene {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      gap: 0;
+      position: relative;
+    }
+
+    /* When open, stack card above envelope with real space */
+    .scene.open {
+      justify-content: flex-start;
+      padding-top: 3rem;
+    }
+
+    /* ── card (hidden, slides out) ───────────────────── */
+    .card {
+      width: 320px;
+      background: #fff;
+      border: 1px solid #ead8d8;
+      border-radius: 4px;
+      padding: 2rem 2.25rem 1.75rem;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+
+      /* start invisible, tucked behind envelope */
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
+      transition:
+        opacity 0.5s ease 0.4s,
+        max-height 0.6s ease 0.2s,
+        padding 0.4s ease 0.2s,
+        margin 0.4s ease 0.2s;
+      pointer-events: none;
+      box-shadow: 0 2px 24px rgba(139,58,58,0.08);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 0.5px solid #f0dada;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .card-ornament {
+      font-size: 1.1rem;
+      color: var(--rose);
+      letter-spacing: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .card-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-message {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--ink);
+      margin-bottom: 1.4rem;
+    }
+
+    .card-message em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 1.3rem;
+    }
+
+    .card-hint {
+      background: #fdf0ed;
+      border-left: 2px solid var(--rose);
+      border-radius: 2px;
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1.6;
+      margin-bottom: 1.4rem;
+      text-align: left;
+    }
+
+    .card-hint .hint-label {
+      font-family: 'Cinzel', serif;
+      font-style: normal;
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-time-block {
+      margin-bottom: 1.1rem;
+    }
+
+    .card-time {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      color: var(--deep);
+      letter-spacing: 0.08em;
+    }
+
+    .card-time-sub {
+      font-size: 0.78rem;
+      color: var(--rose);
+      letter-spacing: 0.15em;
+      font-style: italic;
+    }
+
+    .card-sign {
+      font-size: 0.85rem;
+      color: #c0a0a0;
+      font-style: italic;
+    }
+
+    /* ── envelope ────────────────────────────────────── */
+    .envelope-wrap {
+      position: relative;
+      width: 340px;
+      cursor: pointer;
+      z-index: 3;
+      margin-top: -2px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 340px;
+      height: 210px;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrap:hover .envelope { transform: scale(1.02); }
+
+    /* body */
+    .env-body {
+      position: absolute;
+      inset: 0;
+      background: #f9eaea;
+      border: 1.5px solid #e4c4c4;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    /* left & right bottom triangles */
+    .env-left {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 105px 0 0 170px;
+      border-color: transparent transparent transparent #f0d0d0;
+    }
+    .env-right {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 105px 170px 0 0;
+      border-color: transparent #f0d0d0 transparent transparent;
+    }
+
+    /* top flap */
+    .env-flap {
+      position: absolute;
+      top: 0; left: -1px;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 115px 171px 0 171px;
+      border-color: #e8b8b8 transparent transparent transparent;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+    }
+
+    /* decorative flap lines */
+    .env-flap-lines {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 115px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      transition: opacity 0.3s;
+    }
+    .env-flap-lines svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+
+    /* wax seal */
+    .env-seal {
+      position: absolute;
+      top: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px; height: 40px;
+      background: var(--wax);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      z-index: 6;
+      box-shadow: 0 3px 10px rgba(100,0,0,0.25);
+      transition: opacity 0.3s, transform 0.4s;
+      color: #fff;
+      letter-spacing: 0;
+    }
+
+    .env-click-hint {
+      position: absolute;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 8.5px;
+      letter-spacing: 0.2em;
+      color: #b88080;
+      z-index: 5;
+      transition: opacity 0.3s;
+    }
+
+    /* ── OPEN STATE ─────────────────────────────────── */
+    .scene.open .env-flap {
+      transform: rotateX(-180deg);
+    }
+    .scene.open .env-flap-lines {
+      opacity: 0;
+    }
+    .scene.open .env-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.3);
+    }
+    .scene.open .env-click-hint {
+      opacity: 0;
+    }
+    .scene.open .card {
+      opacity: 1;
+      max-height: 900px;
+      padding: 2rem 2.25rem 1.75rem;
+      margin-bottom: 1.5rem;
+      pointer-events: auto;
+      overflow: visible;
+    }
+    .scene.open .envelope-wrap {
+      cursor: default;
+    }
+    .scene.open .envelope-wrap:hover .envelope {
+      transform: none;
+    }
+
+    /* ── rose particles ─────────────────────────────── */
+    .particles {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .particle {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0;
+      animation: burst 1.8s ease forwards;
+    }
+    @keyframes burst {
+      0%   { opacity: 0; transform: translate(0,0) scale(0.5) rotate(0deg); }
+      20%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--tr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- drifting background petals -->
+<div class="bg-petals" id="bgPetals"></div>
+
+<!-- burst particles container -->
+<div class="particles" id="particles"></div>
+
+<div class="scene" id="scene">
+
+  <!-- CARD -->
+  <div class="card" id="card">
+    <div class="card-ornament">✦ ♡ ✦</div>
+    <div class="card-eyebrow">A personal invitation</div>
+
+    <p class="card-message">
+      Hey you,<br>
+      I have something <em>special</em> planned for us.<br>
+      Get yourself ready and be the beautiful self you always are.
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="card-hint">
+      <span class="hint-label">📍 Where we meet</span>
+      Where the poet's name graces the rooftop<br>
+      and the Old Port drifts below —<br>
+      <em>follow the cobblestones, I'll be waiting.</em>
+    </div>
+
+    <div class="card-time-block">
+      <div class="card-time">5:30</div>
+      <div class="card-time-sub">don't keep me waiting 💋</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-sign">all yours ♡</div>
+  </div>
+
+  <!-- ENVELOPE -->
+  <div class="envelope-wrap" id="envWrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="env-body"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+
+      <!-- decorative lines on flap -->
+      <div class="env-flap-lines">
+        <svg viewBox="0 0 340 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="170" y1="2" x2="10" y2="112" stroke="#d8a0a0" stroke-width="0.5" stroke-dasharray="4 4"/>
+          <line x1="170" y1="2" x2="330" y2="112" stroke="#d8a0a0" stroke-width="0.5" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+
+      <div class="env-flap" id="flap"></div>
+      <div class="env-seal" id="seal">♥</div>
+      <div class="env-click-hint">click to open</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* background drifting petals */
+  const bgEl = document.getElementById('bgPetals');
+  const emojis = ['🌹','🌸','🌺','💕','✿'];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top  = Math.random() * 100 + 'vh';
+    const dur = 12 + Math.random() * 14;
+    s.style.animation = `drift ${dur}s ${Math.random() * dur}s linear infinite`;
+    s.style.fontSize  = (0.9 + Math.random() * 0.8) + 'rem';
+    bgEl.appendChild(s);
+  }
+
+  let opened = false;
+
+  function openEnvelope() {
+    if (opened) return;
+    opened = true;
+
+    document.getElementById('scene').classList.add('open');
+
+    /* burst particles */
+    const pc = document.getElementById('particles');
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2 + 60;
+    const burst = ['🌹','💕','🌸','✦','♡','🌺'];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = burst[Math.floor(Math.random() * burst.length)];
+      const angle = Math.random() * 360;
+      const dist  = 80 + Math.random() * 160;
+      const tx = Math.cos(angle * Math.PI / 180) * dist;
+      const ty = Math.sin(angle * Math.PI / 180) * dist - 60;
+      p.style.setProperty('--tx', tx + 'px');
+      p.style.setProperty('--ty', ty + 'px');
+      p.style.setProperty('--tr', (Math.random() * 360) + 'deg');
+      p.style.left = cx + 'px';
+      p.style.top  = cy + 'px';
+      p.style.animationDelay = (Math.random() * 0.3) + 's';
+      pc.appendChild(p);
+    }
+
+    /* remove envelope click after open */
+    document.getElementById('envWrap').style.cursor = 'default';
+  }
+</script>
+</body>
+</html>
